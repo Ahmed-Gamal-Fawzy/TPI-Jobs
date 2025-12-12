@@ -1,0 +1,23 @@
+{
+    'name': 'TPI Job Management Test',
+    'version': '18.0.1.0.0',
+    'sequence': 1,
+    'summary': "TPI Job Management Test",
+    'description': "TPI Job Management Test",
+    'category': '',
+    'author': 'Ahmed Gamal',
+    'license': 'LGPL-3',
+    'depends': ['base','hr','mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence.xml',
+        'views/menu_view.xml',
+        'views/tpi_job_view.xml',
+        'views/automation_action_view.xml',
+        'views/cron_view.xml',
+        'Reports/tpi_report.xml',
+    ],
+    'application': True,
+    'installable': True,
+}

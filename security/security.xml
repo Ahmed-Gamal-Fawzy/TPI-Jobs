@@ -1,0 +1,9 @@
+<odoo>
+    <record id="tpi_category" model="ir.module.category">
+        <field name="name">TPI Jobs</field>
+    </record>
+    <record id="group_tpi_user" model="res.groups">
+        <field name="name">TPI User</field>
+        <field name="category_id" ref="tpi_category"/>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_tpi_job" model="ir.sequence">
+            <field name="name">TPI Job Sequence</field>
+            <field name="code">tpi.job.sequence</field>
+            <field name="prefix">TPI/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

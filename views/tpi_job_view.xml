@@ -1,0 +1,124 @@
+<odoo>
+    <record id="view_tpi_job_tree" model="ir.ui.view">
+        <field name="name">tpi job tree</field>
+        <field name="model">tpi.job</field>
+        <field name="arch" type="xml">
+            <list string="Job List">
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="inspection_date"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_tpi_job_form" model="ir.ui.view">
+        <field name="name">tpi.job.form</field>
+        <field name="model">tpi.job</field>
+        <field name="arch" type="xml">
+            <form string="Job Form">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_assign" string="Set as Assigned" type="object" class="btn-success" invisible="status != 'new'"/>
+                        <button name="action_complete" string="Set as Completed" type="object" class="btn-danger" invisible="status != 'assigned'"/>
+                        <button name="action_print_report" string="Print PDF" type="object" class="btn-secondary"/>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="client_id"/>
+                        <field name="location"/>
+                        <field name="inspection_date"/>
+                        <field name="status"/>
+                        <field name="inspector_id"/>
+                        <field name="remarks"/>
+                        <field name="po_number"/>
+                    </group>
+                </sheet>
+
+
+                <chatter>
+                    <field name="message_ids"/>
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+    <record id="action_tpi_job" model="ir.actions.act_window">
+        <field name="name">Jobs</field>
+        <field name="res_model">tpi.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'search_default_status_new': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click to create a new Job.
+            </p>
+        </field>
+    </record>
+    <!-- smart button-->
+    <record id="action_overdue_jobs" model="ir.actions.act_window">
+        <field name="name">Overdue Jobs</field>
+        <field name="res_model">tpi.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('inspection_date','&lt;', context_today().strftime('%Y-%m-%d')), ('status','!=','completed')]</field>
+    </record>
+
+    <record id="view_tpi_job_form_with_smart" model="ir.ui.view">
+        <field name="name">tpi job form smart</field>
+        <field name="model">tpi.job</field>
+        <field name="inherit_id" ref="view_tpi_job_form"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//form/sheet/group" position="inside">
+                    <button name="%(action_overdue_jobs)d" type="action" string="Overdue Jobs" class="oe_stat_button"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <!-- Kanban -->
+    <record id="view_tpi_job_kanban" model="ir.ui.view">
+        <field name="name">tpi job kanban</field>
+        <field name="model">tpi.job</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="status"/>
+                <field name="client_id"/>
+                <field name="inspection_date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click o_kanban_record #{record.status.raw_value}">
+                            <div class="o_kanban_primary_left">
+                                <strong><field name="name"/></strong>
+                                <div>
+                                    <field name="client_id"/>
+                                </div>
+                                <div>
+                                    <field name="inspection_date"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_primary_right">
+                                <field name="status"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_tpi_job" model="ir.actions.act_window">
+        <field name="name">Jobs</field>
+        <field name="res_model">tpi.job</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_tpi_job_kanban"/>
+        <field name="domain">[]</field>
+        <field name="context">{'search_default_status_new': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Click to create a new Job.
+            </p>
+        </field>
+    </record>
+</odoo>

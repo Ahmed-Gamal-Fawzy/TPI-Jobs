@@ -1,0 +1,62 @@
+<odoo>
+    <record id="action_tpi_report" model="ir.actions.report">
+        <field name="name">TPI Report</field>
+        <field name="model">tpi.job</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">tpi_job_management_test.TPI_report_template</field>
+        <field name="binding_model_id" ref="model_tpi_job"/>
+    </record>
+
+    <template id="TPI_report_template" >
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-foreach="docs" t-as="rec">
+                    <h1 style="font-family:'NotoKufiArabic';">TPI Report</h1>
+                    <style>
+                        table {
+                        width:100%;
+                        border: 1px solid #b3adad;
+                        border-collapse:collapse;
+                        padding:5px;
+                        }
+                        table th{
+                        border: 1px solid #b3adad;
+                        padding: 5px;
+                        text-align: center;
+                        background:#f0f0f0;
+                        color:#313030;
+                        }
+                        table td{
+                        border: 1px solid #b3adad;
+                        text-align: center;
+                        padding: 5px;
+                        background: #ffffff;
+                        color: #313030;
+                        }
+                    </style>
+                    <table>
+                        <thead>
+                            <th colspan="4">General Information</th>
+                        </thead>
+                        <tbody>
+                            <td>Name</td>
+                            <td><t t-esc="rec.name"/></td>
+                            <td>Postcode</td>
+                            <td><t t-esc="rec.client_id.name"/></td>
+                        </tbody>
+                        <thead>
+                            <th colspan="4">Additional Information</th>
+                        </thead>
+                        <tbody>
+                            <td>Owner</td>
+                            <td><t t-esc="rec.location"/></td>
+                            <td>Phone</td>
+                            <td><t t-esc="rec.status"/></td>
+                        </tbody>
+                    </table>
+                    <br/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
