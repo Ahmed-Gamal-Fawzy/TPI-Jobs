@@ -29,31 +29,48 @@ class TpiJob(models.Model):
 
     def action_assign(self):
         self.ensure_one()
+        if self.status == 'assigned':
+            return True
         self.write({'status': 'assigned'})
         today = fields.Date.today()
-        inspector_name = self.inspector_id.name or 'No inspector'
-        remarks_text = f"Job assigned on {format_date(self.env, today)} to {inspector_name}"
-        self.with_context(automation=True).write({'remarks': remarks_text})
-        message_body = f"""Dear {self.inspector_id.name or 'Inspector'},
-    The job {self.name} has been assigned to you.
-    Details:
-    * Location: {self.location or 'Not specified'}
-    * Inspection Date: {format_date(self.env, self.inspection_date) if self.inspection_date else 'Not set'}
-    * Client: {self.client_id.name or 'Not specified'}
-    Best regards,
-    {self.env.user.name}"""
+        inspector_name = self.inspector_id.name or 'Unknown Inspector'
+        remarks_text = f"Job assigned on {format_date(self.env, today)} to {inspector_name}."
+        if self.remarks:
+            self.remarks = f"{self.remarks}\n\n{remarks_text}"
+        else:
+            self.remarks = remarks_text
+        if self.inspector_id.work_email:
+            template = self.env.ref('tpi_job_management_test.email_template_job_assigned', raise_if_not_found=False)
+            if template:
+                try:
+                    template.with_context(assigner_name=self.env.user.name).send_mail(
+                        self.id,
+                        force_send=True,
+                        raise_delivery_errors=False
+                    )
+                except Exception as e:
+                    _logger = self.env['ir.logging']
+                    _logger.create({
+                        'name': 'Job Assignment Email Failed',
+                        'type': 'server',
+                        'message': str(e),
+                        'path': 'tpi_job_management_test',
+                        'func': 'action_assign',
+                        'line': '1'
+                    })
         self.message_post(
-            body=message_body,
-            subject=f"Job {self.name} Assigned to You",
-            message_type='email',
+            body=f"""
+                <p><strong>Job Assigned</strong></p>
+                <ul>
+                    <li>Assigned to: <strong>{inspector_name}</strong></li>
+                    <li>Date: {format_date(self.env, today)}</li>
+                    <li>Assigner: {self.env.user.name}</li>
+                </ul>
+            """,
+            subject=f"Job {self.name} Assigned",
+            message_type='notification',
             subtype_xmlid='mail.mt_comment'
         )
-        template = self.env.ref('tpi_job_management_test.email_template_job_assigned', raise_if_not_found=False)
-        if template and self.inspector_id and self.inspector_id.work_email:
-            try:
-                template.send_mail(self.id, force_send=True, raise_delivery_errors=False)
-            except:
-                pass
 
         return True
     def action_complete(self):

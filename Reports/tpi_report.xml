@@ -7,51 +7,66 @@
         <field name="binding_model_id" ref="model_tpi_job"/>
     </record>
 
-    <template id="TPI_report_template" >
+    <template id="TPI_report_template">
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
                 <t t-foreach="docs" t-as="rec">
-                    <h1 style="font-family:'NotoKufiArabic';">TPI Report</h1>
+                    <h1 style="font-family:'NotoKufiArabic'; text-align:center;">TPI Report</h1>
+
                     <style>
                         table {
-                        width:100%;
-                        border: 1px solid #b3adad;
-                        border-collapse:collapse;
-                        padding:5px;
+                            width: 100%;
+                            border: 1px solid #b3adad;
+                            border-collapse: collapse;
                         }
-                        table th{
-                        border: 1px solid #b3adad;
-                        padding: 5px;
-                        text-align: center;
-                        background:#f0f0f0;
-                        color:#313030;
+                        table th, table td {
+                            border: 1px solid #b3adad;
+                            padding: 5px;
+                            text-align: left;
                         }
-                        table td{
-                        border: 1px solid #b3adad;
-                        text-align: center;
-                        padding: 5px;
-                        background: #ffffff;
-                        color: #313030;
+                        table th {
+                            background: #f0f0f0;
+                            color: #313030;
+                        }
+                        table td {
+                            background: #ffffff;
+                            color: #313030;
                         }
                     </style>
+
                     <table>
                         <thead>
-                            <th colspan="4">General Information</th>
+                            <tr><th colspan="4" style="text-align:center;">General Information</th></tr>
                         </thead>
                         <tbody>
-                            <td>Name</td>
-                            <td><t t-esc="rec.name"/></td>
-                            <td>Postcode</td>
-                            <td><t t-esc="rec.client_id.name"/></td>
+                            <tr>
+                                <td>Job ID</td>
+                                <td><t t-esc="rec.name"/></td>
+                                <td>Client</td>
+                                <td><t t-esc="rec.client_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>Location</td>
+                                <td><t t-esc="rec.location"/></td>
+                                <td>Inspection Date</td>
+                                <td><t t-esc="rec.inspection_date"/></td>
+                            </tr>
                         </tbody>
+
                         <thead>
-                            <th colspan="4">Additional Information</th>
+                            <tr><th colspan="4" style="text-align:center;">Job Details</th></tr>
                         </thead>
                         <tbody>
-                            <td>Owner</td>
-                            <td><t t-esc="rec.location"/></td>
-                            <td>Phone</td>
-                            <td><t t-esc="rec.status"/></td>
+                            <tr>
+                                <td>Status</td>
+                                <td><t t-esc="rec.status"/></td>
+                                <td>Inspector</td>
+                                <td><t t-esc="rec.inspector_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>Remarks</td>
+                                <td colspan="3"><t t-esc="rec.remarks or 'N/A'"/></td>
+                            </tr>
                         </tbody>
                     </table>
                     <br/>
