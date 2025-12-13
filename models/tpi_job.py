@@ -31,46 +31,34 @@ class TpiJob(models.Model):
         self.ensure_one()
         if self.status == 'assigned':
             return True
+
         self.write({'status': 'assigned'})
+
+        # تحديث الـ remarks
         today = fields.Date.today()
         inspector_name = self.inspector_id.name or 'Unknown Inspector'
         remarks_text = f"Job assigned on {format_date(self.env, today)} to {inspector_name}."
         if self.remarks:
-            self.remarks = f"{self.remarks}\n\n{remarks_text}"
+            self.remarks += f"\n\n{remarks_text}"
         else:
             self.remarks = remarks_text
-        if self.inspector_id.work_email:
-            template = self.env.ref('tpi_job_management_test.email_template_job_assigned', raise_if_not_found=False)
-            if template:
-                try:
-                    template.with_context(assigner_name=self.env.user.name).send_mail(
-                        self.id,
-                        force_send=True,
-                        raise_delivery_errors=False
-                    )
-                except Exception as e:
-                    _logger = self.env['ir.logging']
-                    _logger.create({
-                        'name': 'Job Assignment Email Failed',
-                        'type': 'server',
-                        'message': str(e),
-                        'path': 'tpi_job_management_test',
-                        'func': 'action_assign',
-                        'line': '1'
-                    })
+
+        # بوست في الـ chatter (توثيق داخلي)
         self.message_post(
-            body=f"""
-                <p><strong>Job Assigned</strong></p>
-                <ul>
-                    <li>Assigned to: <strong>{inspector_name}</strong></li>
-                    <li>Date: {format_date(self.env, today)}</li>
-                    <li>Assigner: {self.env.user.name}</li>
-                </ul>
-            """,
-            subject=f"Job {self.name} Assigned",
+            body=f"Job assigned to <strong>{inspector_name}</strong> by {self.env.user.name} on {format_date(self.env, today)}.",
             message_type='notification',
             subtype_xmlid='mail.mt_comment'
         )
+
+        # إرسال الإيميل الاحترافي عبر الـ Template (دي الطريقة المثالية)
+        if self.inspector_id.work_email:
+            template = self.env.ref('tpi_job_management_test.email_template_job_assigned')
+            template.with_context(assigner_name=self.env.user.name).send_mail(
+                self.id,
+                force_send=True,  # يبعت فورًا
+                raise_exception=False,  # متوقفش التنفيذ لو فيه مشكلة
+                email_values={'email_to': self.inspector_id.work_email}  # تأكيد الـ to
+            )
 
         return True
     def action_complete(self):
