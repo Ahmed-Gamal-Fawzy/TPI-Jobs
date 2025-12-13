@@ -33,8 +33,6 @@ class TpiJob(models.Model):
             return True
 
         self.write({'status': 'assigned'})
-
-        # تحديث الـ remarks
         today = fields.Date.today()
         inspector_name = self.inspector_id.name or 'Unknown Inspector'
         remarks_text = f"Job assigned on {format_date(self.env, today)} to {inspector_name}."
@@ -42,24 +40,20 @@ class TpiJob(models.Model):
             self.remarks += f"\n\n{remarks_text}"
         else:
             self.remarks = remarks_text
-
-        # بوست في الـ chatter (توثيق داخلي)
         self.message_post(
             body=f"Job assigned to <strong>{inspector_name}</strong> by {self.env.user.name} on {format_date(self.env, today)}.",
             message_type='notification',
             subtype_xmlid='mail.mt_comment'
         )
 
-        # إرسال الإيميل الاحترافي عبر الـ Template (دي الطريقة المثالية)
         if self.inspector_id.work_email:
             template = self.env.ref('tpi_job_management_test.email_template_job_assigned')
             template.with_context(assigner_name=self.env.user.name).send_mail(
                 self.id,
-                force_send=True,  # يبعت فورًا
-                raise_exception=False,  # متوقفش التنفيذ لو فيه مشكلة
-                email_values={'email_to': self.inspector_id.work_email}  # تأكيد الـ to
+                force_send=True,
+                raise_exception=False,
+                email_values={'email_to': self.inspector_id.work_email}
             )
-
         return True
     def action_complete(self):
         self.write({'status': 'completed'})
