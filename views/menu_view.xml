@@ -11,5 +11,5 @@
     <menuitem id="menu_tpi_job_kanban"
               name="TPI Jobs Kanban"
               parent="menu_tpi_root"
-              action="action_tpi_job"/>
+              action="action_tpi_job_kanban"/>
 </odoo>
