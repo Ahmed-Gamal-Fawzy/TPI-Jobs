@@ -1,39 +1,38 @@
 <odoo>
-    <data noupdate="1">
+    <data>
         <record id="email_template_job_assigned" model="mail.template">
             <field name="name">TPI Job Assignment Notification</field>
             <field name="model_id" ref="tpi_job_management_test.model_tpi_job"/>
-            <field name="email_from">${(object.env.user.email_formatted or 'no-reply@yourcompany.com') | safe}</field>
-            <field name="email_to">${object.inspector_id.work_email | safe}</field>
+            <field name="email_from">${object.env.user.email_formatted or 'no-reply@yourcompany.com'}</field>
+            <field name="email_to">${object.inspector_id.user_id.email or object.inspector_id.work_email}</field>
             <field name="subject">Job ${object.name} Assigned to You</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
-                <div style="font-family: Arial, sans-serif; color: #333;">
-                    <p>Dear <strong>${object.inspector_id.name or 'Inspector'}</strong>,</p>
-                    <p>You have been assigned a new job:</p>
-                    <h3 style="color: #0056b3;">${object.name}</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                        <tr>
-                            <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Client</strong></td>
-                            <td style="padding: 8px; border: 1px solid #ddd;">${object.client_id.name or 'Not specified'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Location</strong></td>
-                            <td style="padding: 8px; border: 1px solid #ddd;">${object.location or 'Not specified'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Scheduled Date</strong></td>
-                            <td style="padding: 8px; border: 1px solid #ddd;">${format_date(object.inspection_date) or 'Not set'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>PO Number</strong></td>
-                            <td style="padding: 8px; border: 1px solid #ddd;">${object.po_number or 'N/A'}</td>
-                        </tr>
-                    </table>
-                    <p>Please prepare accordingly and update the job status when completed.</p>
-                    <p>Assigned by: <strong>${ctx.get('assigner_name', object.env.user.name)}</strong></p>
+                <div>
+                    <p>Dear <strong>
+                        <t t-out="object.inspector_id.name or 'Inspector'"/>
+                    </strong>,</p>
+                    <p>The job <strong>
+                        <t t-out="object.name"/>
+                    </strong> has been assigned to you.</p>
+                    <p><strong>Details:</strong></p>
+                    <ul>
+                        <li>Client:
+                            <t t-out="object.client_id.name or 'Not specified'"/>
+                        </li>
+                        <li>Location:
+                            <t t-out="object.location or 'Not specified'"/>
+                        </li>
+                        <li>Scheduled Date:
+                            <t t-out="object.inspection_date and format_date(object.inspection_date) or 'Not set'"/>
+                        </li>
+                        <li>Assigned by:
+                            <t t-out="object.env.user.name"/>
+                        </li>
+                    </ul>
                     <p>Best regards,<br/>
-                    ${object.company_id.name or 'TPI Team'}</p>
+                        <t t-out="object.env.company.name or 'TPI Team'"/>
+                    </p>
                 </div>
             </field>
         </record>

@@ -29,31 +29,14 @@ class TpiJob(models.Model):
 
     def action_assign(self):
         self.ensure_one()
-        if self.status == 'assigned':
-            return True
-
         self.write({'status': 'assigned'})
-        today = fields.Date.today()
-        inspector_name = self.inspector_id.name or 'Unknown Inspector'
-        remarks_text = f"Job assigned on {format_date(self.env, today)} to {inspector_name}."
-        if self.remarks:
-            self.remarks += f"\n\n{remarks_text}"
-        else:
-            self.remarks = remarks_text
-        self.message_post(
-            body=f"Job assigned to <strong>{inspector_name}</strong> by {self.env.user.name} on {format_date(self.env, today)}.",
-            message_type='notification',
-            subtype_xmlid='mail.mt_comment'
+        inspector = self.inspector_id
+        template = self.env.ref('tpi_job_management_test.email_template_job_assigned')
+        template.send_mail(
+            self.id,
+            force_send=True,
+            email_values={'email_to': inspector.work_email}
         )
-
-        if self.inspector_id.work_email:
-            template = self.env.ref('tpi_job_management_test.email_template_job_assigned')
-            template.with_context(assigner_name=self.env.user.name).send_mail(
-                self.id,
-                force_send=True,
-                raise_exception=False,
-                email_values={'email_to': self.inspector_id.work_email}
-            )
         return True
     def action_complete(self):
         self.write({'status': 'completed'})
